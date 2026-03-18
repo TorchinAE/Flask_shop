@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Вход{% endblock %}
+{% block title %}Наши контакты{% endblock %}
 
 {% block content %}
 <main>
@@ -11,7 +11,7 @@
       <div class="col-12 col-lg-5 mb-4 mb-lg-0">
         <div class="image-container h-100">
           <img class="img-fluid rounded-custom"
-               src="{{ url_for('static', filename='img/key.png') }}"
+               src="{{ url_for('static', filename='img/map.png') }}"
                alt="Ключ" />
         </div>
       </div>
@@ -20,34 +20,10 @@
       <div class="col-12 col-lg-5 mb-4">
         <div class="card shadow rounded-custom">
           <div class="card-body p-4 d-flex flex-column">
-            <h2 class="card-title text-center mb-4">Вход</h2>
-            <form method="POST" class="flex-grow-1 d-flex flex-column justify-content-center">
-              {{ form.hidden_tag() }}
-
-              {% if form.email %}
-              <div class="mb-3">
-                {{ form.email.label(class="form-label") }}
-                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""),
-                              placeholder="Введите email") }}
-                {% for error in form.email.errors %}
-                  <div class="invalid-feedback">{{ error }}</div>
-                {% endfor %}
-              </div>
-              {% endif %}
-
-              <div class="mb-3">
-                {{ form.password.label(class="form-label") }}
-                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""),
-                                 placeholder="Введите пароль") }}
-                {% for error in form.password.errors %}
-                  <div class="invalid-feedback">{{ error }}</div>
-                {% endfor %}
-              </div>
-
-              <div class="d-grid">
-                {{ form.submit(class="btn btn-primary btn-lg button") }}
-              </div>
-            </form>
+            <h2 class="card-title text-center mb-4">Наши контакты</h2>
+            <div class="contact-text" style="white-space: pre-line; line-height: 1.6;">
+                {{ contact  }}
+            </div>
           </div>
         </div>
       </div>

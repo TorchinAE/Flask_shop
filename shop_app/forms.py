@@ -1,19 +1,84 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, TextAreaField, URLField
-from wtforms.validators import DataRequired, Length, Optional
+from flask_wtf.file import FileField, FileAllowed
+from wtforms import StringField, SubmitField, TextAreaField, DecimalField, BooleanField
+from wtforms.fields.simple import PasswordField
+from wtforms.validators import DataRequired, Length, NumberRange, Email
 
-class OpinionForm(FlaskForm):
+
+class ProductForm(FlaskForm):
     title = StringField(
-        'Введите название фильма',
-        validators=[DataRequired(message='Обязательное поле'),
-                    Length(1, 128)]
+        "Введите название товара",
+        validators=[DataRequired(message="Обязательное поле"), Length(1, 128)],
     )
     text = TextAreaField(
-        'Напишите мнение',
-        validators=[DataRequired(message='Обязательное поле')]
+        "Описание товара", validators=[DataRequired(message="Обязательное поле")]
     )
-    source = URLField(
-        'Добавьте ссылку на подробный обзор фильма',
-        validators=[Length(1, 256), Optional()]
+    picture = FileField(
+        "Фото товара",
+        validators=[
+            FileAllowed(["jpg", "jpeg", "png", "gif", "webp"], "Только изображения!")
+        ],
     )
-    submit = SubmitField('Добавить')
+    price = DecimalField(
+        "Цена",
+        validators=[
+            DataRequired(),
+            NumberRange(min=0.01, message="Цена должна быть положительной"),
+        ],
+    )
+    is_active = BooleanField("Активность товара", default=True)
+    submit = SubmitField("Добавить")
+
+
+class UserForLogin(FlaskForm):
+    email = StringField(
+        "Email",
+        validators=[
+            DataRequired(message="Обязательное поле"),
+            Length(3, 64),
+            Email(message="Некорректный email"),
+        ],
+    )
+    password = PasswordField(
+        "Ваш пароль",
+        validators=[DataRequired(message="Обязательное поле"), Length(1, 128)],
+    )
+    submit = SubmitField("Войти")
+
+
+class UserProfileForm(FlaskForm):
+    name = StringField(
+        "Имя", validators=[DataRequired(message="Обязательное поле"), Length(3, 25)]
+    )
+    email = StringField(
+        "Email",
+        validators=[
+            DataRequired(message="Обязательное поле"),
+            Length(3, 64),
+            Email(message="Некорректный email"),
+        ],
+    )
+    submit = SubmitField("Изменить")
+
+
+class RegisterForm(FlaskForm):
+    name = StringField(
+        "Имя", validators=[DataRequired(message="Обязательное поле"), Length(3, 25)]
+    )
+    email = StringField(
+        "Email",
+        validators=[
+            DataRequired(message="Обязательное поле"),
+            Length(3, 64),
+            Email(message="Некорректный email"),
+        ],
+    )
+    password = PasswordField(
+        "Ваш пароль",
+        validators=[DataRequired(message="Обязательное поле"), Length(1, 128)],
+    )
+    password2 = PasswordField(
+        "Повторите пароль",
+        validators=[DataRequired(message="Обязательное поле"), Length(1, 128)],
+    )
+    submit = SubmitField("Зарегистрировать")

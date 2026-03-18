@@ -2,29 +2,51 @@
     font-family: "Montserrat";
     src: local("Montserrat"),
       url(../fonts/Montserrat/Montserrat-VariableFont_wght.ttf);
-  }
+}
+
+:root {
+    --primary-color: rgb(10, 190, 214);
+    --primary-hover: rgb(0, 150, 150);
+    --primary-light: rgb(0, 214, 214);
+    --primary-dark: rgb(0, 120, 120);
+    --text-color: #272727;
+    --text-muted: #8E8E8E;
+    --text-light: #6c757d;
+    --bg-color: #F9F9F9;
+    --bg-light: #f8f9fa;
+    --bg-white: #FFFFFF;
+    --border-color: #dee2e6;
+    --border-light: rgba(10, 190, 214, 0.3);
+    --shadow-color: rgba(0, 0, 0, 0.15);
+    --shadow-light: rgba(0, 0, 0, 0.1);
+    --disabled-color: #ccc;
+    --error-color: #dc3545;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+}
 
 body {
     font-family: Montserrat, Arial, sans-serif;
-    background-color: #F9F9F9;
+    background-color: var(--bg-color);
     line-height: 1.2;
     letter-spacing: 0.01em;
-    color: #272727;
+    color: var(--text-color);
 }
+
 p, a {
     font-size: 20px;
 }
 
 a.nav-link, a {
-    color: #272727;
-
+    color: var(--primary-color);
 }
 
 a.nav-link:hover, a:hover {
-    color: #00D6D6;
+    color: var(--primary-hover);
 }
+
 .nav-pills a.nav-link.active {
-    background-color: #00D6D6;
+    background-color: var(--primary-hover);
     border-radius: 20px;
 }
 
@@ -34,37 +56,42 @@ h1 {
 
 p.small {
     font-size: 18px;
-    color: #8E8E8E;
+    color: var(--text-muted);
 }
+
 .form-control-lg {
     border-radius: 20px;
-
 }
 
 .form-control:focus {
-    background-color: #FFF;
-    border-color: #00D6D6;
+    background-color: var(--bg-white);
+    border-color: var(--primary-hover);
     outline: 0;
-    box-shadow: 0 0 0 2px rgb(0, 214, 214, 1);
-  }
+    box-shadow: 0 0 0 2px var(--primary-light);
+}
 
 textarea {
     resize: none;
 }
 
 .button {
-    background-color: #3BBEBE;
+    background-color: var(--primary-color);
     border-radius: 20px;
-    color: #FFF;
+    color: var(--bg-white);
+    font-size: 20px;
+}
+
+.button-grey {
+    background-color: var(--text-light);
+    border-radius: 20px;
+    color: var(--bg-white);
     font-size: 20px;
 }
 
 .button:hover {
-    background-color: #00D6D6;
-    color: #FFF;
+    background-color: var(--primary-light);
+    color: var(--bg-white);
 }
-
-
 
 @media (max-width: 600px) {
     p {
@@ -74,6 +101,230 @@ textarea {
         text-align: center;
     }
     .navbar-brand {
-        margin: 0 auto;
+        margin-left: 100px;
+        padding-left: 0;
+    }
+}
+
+/* ============================================
+   КОНТЕЙНЕРЫ ДЛЯ ИЗОБРАЖЕНИЙ
+   ============================================ */
+
+.product-image-container {
+    height: 250px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-light);
+    border-radius: 12px;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.product-image-container-detail {
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: var(--bg-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px var(--shadow-light);
+}
+
+/* ============================================
+   ИЗОБРАЖЕНИЯ
+   ============================================ */
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.3s ease;
+    border-radius: 12px;
+}
+
+.product-image-detail {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+
+/* ============================================
+   ЭФФЕКТЫ ПРИ НАВЕДЕНИИ
+   ============================================ */
+
+
+.product-image-container:hover .product-image {
+    transform: scale(1.05);
+    cursor: pointer;
+}
+
+.product-image-container-detail:hover .product-image-detail {
+    transform: scale(1.05);
+    cursor: pointer;
+}
+
+/* ============================================
+   ОБЩИЕ СТИЛИ
+   ============================================ */
+
+.rounded-custom {
+    border-radius: 20px;
+    box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+/* ============================================
+   АДАПТИВНОСТЬ
+   ============================================ */
+
+@media (max-width: 768px) {
+    .product-image-container {
+        height: 200px;
+    }
+
+    .product-image-container-detail {
+        height: 300px;
+    }
+
+    .image-container {
+        height: 300px;
+    }
+
+    .image-container img {
+        height: 100%;
+        width: 100%;
+    }
+}
+
+/* ============================================
+   ИЗБРАННОЕ
+   ============================================ */
+
+.btn-favorite {
+    bottom: 2px;
+    right: 2px;
+    top: auto;
+    left: auto;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.btn-favorite:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    transform: scale(1.05);
+}
+
+.favor-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+@media (max-width: 576px) {
+    .favor-text {
+        display: none;
+    }
+    .btn-favorite {
+        padding: 6px;
+        border-radius: 50%;
+        bottom: 8px !important;
+        right: 8px !important;
+    }
+}
+
+.btn-favorite.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-favorite.active .favor-text {
+    color: var(--bg-white);
+}
+
+/* ============================================
+   ПАГИНАЦИЯ
+   ============================================ */
+
+.pagination .page-link {
+    color: var(--primary-color);
+    border-radius: 20px;
+    margin: 0 4px;
+    border: 1px solid var(--border-light);
+    transition: all 0.3s ease;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--bg-white);
+    font-weight: 600;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: var(--disabled-color);
+    cursor: not-allowed;
+    background-color: var(--bg-light);
+    border-color: var(--border-color);
+}
+
+.pagination .page-link:hover {
+    background-color: rgba(10, 190, 214, 0.1);
+    color: var(--primary-hover);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 576px) {
+    .pagination .page-link {
+        padding: 0.25rem 0.5rem;
+        font-size: 14px;
+        margin: 0 2px;
+    }
+
+    .pagination .page-item:not(.active):not(.disabled) .page-link {
+        min-width: 32px;
+    }
+}
+
+.btn-outline-favorite {
+    background: var(--primary-color);
+}
+
+/* ============================================
+   ШАПКА
+   ============================================ */
+
+.header-with-bg {
+    background-image: url('../img/forest_header.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    min-height: 200px;
+    position: relative;
+}
+
+.header-with-bg .navbar {
+    position: relative;
+    z-index: 2;
+}
+
+@media (max-width: 768px) {
+    .header-with-bg {
+        background-attachment: scroll;
     }
 }

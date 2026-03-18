@@ -1,14 +1,12 @@
-<header class="pt-3">
+<header class="pt-3 header-with-bg"> 
   <nav class="navbar navbar-expand-lg navbar-light">
     <div class="container">
-    <a class="navbar-brand" href="{{ url_for('index_view') }}">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" height="50" class="" alt="" />
-    </a>
-      <div class="d-flex justify-content-end">
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
         <ul class="nav nav-pills">
-          <li class="nav-item pe-5">
-            <a class="nav-link" href="{{ url_for('favourites_view') }}">
-              Избранное
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('index_view') }}">
+              Товары
             </a>
           </li>
           <li class="nav-item">
@@ -17,12 +15,53 @@
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('last_cart_view') }}">
-              Повторить последнюю корзину
+            <a class="nav-link" href="{{ url_for('product_favorite_view') }}">
+              Избранное
             </a>
           </li>
+
+
+          {% if current_user.is_authenticated %}
+
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('profile_view') }}">
+                {{ current_user.name }}
+              </a>
+            </li>
+
+            {% if current_user.is_admin %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('add_product') }}">
+                Добавить товар
+              </a>
+            </li>
+            {% endif %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('contacts_view') }}">
+                Контакты
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('logout_view') }}">
+                Выйти
+              </a>
+            </li>
+          {% else %}
+            {# 🔓 Неавторизованный пользователь #}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('login_view') }}">
+                Войти
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('register_view') }}">
+                Регистрация
+              </a>
+            </li>
+          {% endif %}
         </ul>
       </div>
     </div>
   </nav>
+
 </header>
