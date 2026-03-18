@@ -7,13 +7,18 @@
       <div class="d-flex justify-content-end">
         <ul class="nav nav-pills">
           <li class="nav-item pe-5">
-            <a class="nav-link" href="{{ url_for('add_opinion_view') }}">
-              Добавить мнение о фильме
+            <a class="nav-link" href="{{ url_for('favourites_view') }}">
+              Избранное
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('index_view') }}">
-              Хочу другой фильм
+            <a class="nav-link" href="{{ url_for('cart_view') }}">
+              Корзина
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('last_cart_view') }}">
+              Повторить последнюю корзину
             </a>
           </li>
         </ul>

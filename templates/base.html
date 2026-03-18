@@ -9,14 +9,12 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='img/fav/favicon-16x16.png') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-    <title>{% block title %}Что посмотреть{% endblock title %}</title>
+    <title>{% block title %}PROдукты.ONLINE{% endblock title %}</title>
   </head>
 
   <body>
-    <!-- Тут подключается шаблон header.html. Он будет создан позже -->
     {% include "header.html" %}
     {% block content %}{% endblock content %}
-    <!-- Тут подключается шаблон footer.html. Будет создан позже -->
     {% include "footer.html" %}
   </body>
 </html>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Посмотреть поближе # {{ products.id }}{%endblock %}
+{% block content %}
+<main>
+  {% for product in products %}
+      <section class="container my-5">
+        <div class="row">
+          <h1>{{ product.title }}</h1>
+          <div class="col-12 col-lg-7 my-5">
+            <p>{{ product.text }}</p>
+            <p>{{ product.price }}</p>
+          </div>
+          <div class="col-12 col-lg-5">
+            <img class="img-fluid mx-auto d-block" src="{{ url_for('static', filename='img/illustration.png') }}" alt="" />
+          </div>
+        </div>
+      </section>
+  {% endfor %}
+</main>
+{% endblock %}

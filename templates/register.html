@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<main>
+  <section class="container my-5">
+
+    <div class="row justify-content-center align-items-stretch">
+
+      {# ✅ Левая колонка: Изображение #}
+      <div class="col-12 col-lg-5 mb-4 mb-lg-0">
+        {# ← ИСПРАВЛЕНО: добавить класс image-container #}
+        <div class="image-container h-100">
+          {# ← ИСПРАВЛЕНО: убрать h-100 w-100, добавить product-image-detail #}
+          <img class="img-fluid rounded-custom"
+               src="{{ url_for('static', filename='img/key.png') }}"
+               alt="Ключ" />
+        </div>
+      </div>
+
+      {# ✅ Правая колонка: Форма #}
+      <div class="col-12 col-lg-5 mb-4">
+        <div class="card shadow rounded-custom">
+          <div class="card-body p-4 d-flex flex-column">
+            <h2 class="card-title text-center mb-4">Вход</h2>
+            <form method="POST" class="flex-grow-1 d-flex flex-column justify-content-center">
+              {{ form.hidden_tag() }}
+
+              {% if form.email %}
+              <div class="mb-3">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""),
+                              placeholder="Введите email") }}
+                {% for error in form.email.errors %}
+                  <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+              </div>
+              {% endif %}
+
+              <div class="mb-3">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""),
+                                 placeholder="Введите пароль") }}
+                {% for error in form.password.errors %}
+                  <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="d-grid">
+                {{ form.submit(class="btn btn-primary btn-lg button") }}
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
