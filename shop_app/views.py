@@ -76,9 +76,11 @@ def login_view():
         user = User.query.filter_by(email=form.email.data).first()
         if not user or not user.check_password(form.password.data):
             flash("Не верный адрес или пароль", "danger")
+            current_app.logger.warning(f'Попытка входа. Не верный пароль. {form.email}')
             return render_template("login.html", form=form)
         login_user(user)
         flash(f"Добро пожаловать, {user.name}!", "success")
+        current_app.logger.info(f'Вход в систему {current_user.id}')
         return redirect(url_for("index_view"))
     return render_template("login.html", form=form)
 
@@ -107,6 +109,7 @@ def admin_view():
     # ← Дополнительная проверка прав
     if not current_user.is_admin:
         flash("У вас нет прав администратора", "danger")
+        current_app.logger.warning(f'Попытка входа в admin панель {current_user.id}')
         return redirect(url_for("index_view"))
 
     return render_template("admin.html")
@@ -115,6 +118,7 @@ def admin_view():
 @app.route("/logout/")
 @login_required
 def logout_view():
+    current_app.logger.info(f'Выход из системы {current_user.id}')
     logout_user()
     flash("Вы вышли из системы", "info")
     return redirect(url_for("index_view"))
@@ -143,6 +147,7 @@ def register_view():
         db.session.commit()
 
         flash("Регистрация успешна! Теперь войдите.", "success")
+        current_app.logger.info(f'Регистрация нового пользователя {user.name}')
         return redirect(url_for("login_view"))
     return render_template("register.html", form=form)
 
@@ -212,6 +217,7 @@ def add_product():
         db.session.commit()
 
         flash(f'Товар "{product.title}" добавлен!', "success")
+        current_app.logger.info(f'Товар "{product.title}" добавлен {current_user.id}')
         return redirect(url_for("index_view"))
 
     return render_template("product_add.html", form=form)
@@ -305,7 +311,7 @@ def checkout_view():
 
     today = datetime.now()
     formatted_date = today.strftime("%Y-%m-%d %H:%M:%S")
-    cart_items = Cart.query.filter_by(user_id=current_user.id, in_order=False).all()
+    cart_items = Cart.query.filter_by(user_id=current_user.id, sale_at=None).all()
     if not cart_items:
         flash("Ваша корзина пуста", "warning")
         return redirect(url_for("index_view"))
@@ -325,14 +331,18 @@ def checkout_view():
     msg.body = text
     try:
         mail.send(msg)
+        checkout_text = ''
         for item in cart_items:
             item.sale_at = datetime.now(timezone.utc)
+            checkout_text += f'- {item.product.title} - {item.count}\n'
         db.session.commit()
-        app.logger.info(f'Заказ размещен {current_user.id} - {current_user.name} \n {text}')
+
+
+        current_app.logger.info(f'\nЗаказ размещен {current_user.name}({current_user.id})\n{checkout_text}Итого: {total_price}руб.\n')
         flash("Заказ размещён!", category="message")
     except Exception as e:
         db.session.rollback()
-        app.logger.warning(f'Ошибка отправки заказа: {e}')
+        current_app.logger.warning(f'Ошибка отправки заказа: {e}')
         flash("Ошибка отправки заказа", "danger")
     return redirect(url_for("index_view"))
 

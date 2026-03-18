@@ -1,4 +1,6 @@
+import logging
 import os
+from logging.handlers import RotatingFileHandler
 
 from dotenv import load_dotenv
 from flask import Flask
@@ -35,6 +37,21 @@ mail.init_app(app)
 
 
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+if not os.path.exists('logs'):
+    os.mkdir('logs')
+
+file_handler = RotatingFileHandler(
+    'logs/shop_app.log',
+    maxBytes=10240,  # 10 KB
+    backupCount=10,  # 10 файлов
+    encoding='utf-8'
+)
+file_handler.setFormatter(logging.Formatter(
+    '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+))
+file_handler.setLevel(logging.INFO)
+app.logger.addHandler(file_handler)
 
 from .models import User, Product, Cart, Favorite
 from .cli_commands import import_products
