@@ -9,20 +9,20 @@
               Товары
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('cart_view') }}">
-              Корзина
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('product_favorite_view') }}">
-              Избранное
-            </a>
-          </li>
+
 
 
           {% if current_user.is_authenticated %}
-
+            <li class="nav-item">
+               <a class="nav-link" href="{{ url_for('cart_view') }}">
+                Корзина
+               </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('product_favorite_view') }}">
+                Избранное
+                </a>
+            </li>
             <li class="nav-item">
               <a class="nav-link" href="{{ url_for('profile_view') }}">
                 {{ current_user.name }}
@@ -30,6 +30,11 @@
             </li>
 
             {% if current_user.is_admin %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin') }}">
+                Admin панель
+              </a>
+            </li>
             <li class="nav-item">
               <a class="nav-link" href="{{ url_for('add_product') }}">
                 Добавить товар
