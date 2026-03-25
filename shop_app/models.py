@@ -87,10 +87,6 @@ class Cart(db.Model):
         onupdate=lambda: datetime.now(timezone.utc),
     )
 
-    __table_args__ = (
-        db.UniqueConstraint("user_id", "product_id", name="unique_user_product"),
-    )
-
     def __repr__(self):
         return f"<Cart Item {self.id}>"
 

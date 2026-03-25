@@ -230,7 +230,7 @@ def add_to_cart(product_id):
     product = Product.query.get_or_404(product_id)
 
     cart_item = Cart.query.filter_by(
-        user_id=current_user.id, product_id=product_id
+        user_id=current_user.id, product_id=product_id, sale_at=None
     ).first()
 
     if cart_item:
