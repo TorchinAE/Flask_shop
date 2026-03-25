@@ -13,9 +13,11 @@ from flask import (
     jsonify,
 )
 from flask_mail import Message
+from werkzeug.datastructures import FileStorage
 from werkzeug.security import generate_password_hash
 
 from . import app, db, login_manager, mail
+from .decorators import user_is_admin
 from .forms import ProductForm, UserForLogin, RegisterForm, UserProfileForm
 from .models import Product, User, Cart, Favorite
 
@@ -24,6 +26,10 @@ from .models import Product, User, Cart, Favorite
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+def generate_unique_filename(filename):
+    """Генерирует уникальное имя файла"""
+    ext = filename.rsplit(".", 1)[1].lower() if "." in filename else "jpg"
+    return f"{uuid.uuid4().hex}.{ext}"
 
 @app.route("/", methods=["GET"])
 def index_view():
@@ -105,15 +111,61 @@ def profile_view():
 
 @app.route("/admin/")
 @login_required
+@user_is_admin
 def admin_view():
-    # ← Дополнительная проверка прав
-    if not current_user.is_admin:
-        flash("У вас нет прав администратора", "danger")
-        current_app.logger.warning(f'Попытка входа в admin панель ({current_user.id}){current_user.name}')
-        return redirect(url_for("index_view"))
+    products = Product.query.order_by(Product.id.desc()).all()
+    return render_template("admin.html", products=products,  name_items='Все товары')
 
-    return render_template("admin.html")
+#TODO исправить вставку картинки
+@app.route("/admin/edit/<int:id_prod>", methods=["GET", "POST"])
+@user_is_admin
+def admin_edit_view(id_prod):
+    product = Product.query.get_or_404(id_prod)
+    form = ProductForm(obj=product)
+    if form.validate_on_submit():
+        picture_filename = product.picture
 
+        if form.picture.data and isinstance(form.picture.data, FileStorage):
+            file = form.picture.data
+
+            if file.filename:
+                filename = generate_unique_filename(file.filename)
+                save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+                os.makedirs(os.path.dirname(save_path), exist_ok=True)
+                file.save(save_path)
+                picture_filename = f'uploads/products/{filename}'
+
+                if product.picture:
+                    old_path = os.path.join('static', product.picture)
+                    if os.path.exists(old_path):
+                        try:
+                            os.remove(old_path)
+                            current_app.logger.info(f'Удалено старое фото: {product.picture}')
+                        except Exception as e:
+                            current_app.logger.warning(f'Не удалось удалить {product.picture}: {e}')
+
+        product.title = form.title.data
+        product.text = form.text.data
+        product.price = form.price.data
+        product.is_active = form.is_active.data
+        product.picture = picture_filename
+        db.session.commit()
+        flash(f'Товар "{product.title}" обновлён!', 'success')
+        current_app.logger.info(f'Товар "{product.title}" обновлён админом {current_user.id}')
+        return redirect(url_for('admin_view'))
+
+    return render_template('product_add.html', form=form, product=product, editing=True)
+
+
+@app.route('/admin/delete/<int:id_prod>')
+@user_is_admin
+def admin_delete_view(id_prod):
+    product = Product.query.get_or_404(id=id_prod)
+    db.session.delete(product)
+    db.commit()
+    flash(f'Товар "{product.title}" удален!', 'success')
+    current_app.logger.info(f'Товар "{product.title}" удален админом {current_user.id}')
+    return redirect(url_for('admin_view'))
 
 @app.route("/logout/")
 @login_required
@@ -183,14 +235,11 @@ def product_favorite_view():
     )
 
 
-def generate_unique_filename(filename):
-    """Генерирует уникальное имя файла"""
-    ext = filename.rsplit(".", 1)[1].lower() if "." in filename else "jpg"
-    return f"{uuid.uuid4().hex}.{ext}"
 
 
 @app.route("/product/add", methods=["GET", "POST"])
 @login_required
+@user_is_admin
 def add_product():
     form = ProductForm()
     if form.validate_on_submit():
