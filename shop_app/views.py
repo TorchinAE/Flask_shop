@@ -80,7 +80,7 @@ def login_view():
             return render_template("login.html", form=form)
         login_user(user)
         flash(f"Добро пожаловать, {user.name}!", "success")
-        current_app.logger.info(f'Вход в систему {current_user.id}')
+        current_app.logger.info(f'Вход в систему ({current_user.id}){current_user.name}')
         return redirect(url_for("index_view"))
     return render_template("login.html", form=form)
 
@@ -109,7 +109,7 @@ def admin_view():
     # ← Дополнительная проверка прав
     if not current_user.is_admin:
         flash("У вас нет прав администратора", "danger")
-        current_app.logger.warning(f'Попытка входа в admin панель {current_user.id}')
+        current_app.logger.warning(f'Попытка входа в admin панель ({current_user.id}){current_user.name}')
         return redirect(url_for("index_view"))
 
     return render_template("admin.html")
@@ -118,7 +118,7 @@ def admin_view():
 @app.route("/logout/")
 @login_required
 def logout_view():
-    current_app.logger.info(f'Выход из системы {current_user.id}')
+    current_app.logger.info(f'Выход из системы ({current_user.id}){current_user.name}')
     logout_user()
     flash("Вы вышли из системы", "info")
     return redirect(url_for("index_view"))
@@ -147,7 +147,7 @@ def register_view():
         db.session.commit()
 
         flash("Регистрация успешна! Теперь войдите.", "success")
-        current_app.logger.info(f'Регистрация нового пользователя {user.name}')
+        current_app.logger.info(f'Регистрация нового пользователя ({user.id}) {user.name}')
         return redirect(url_for("login_view"))
     return render_template("register.html", form=form)
 
