@@ -204,9 +204,9 @@ def register_view():
     return render_template("register.html", form=form)
 
 
-@app.route("/products/<int:id>")
-def product_detail_view(id):
-    product = Product.query.get_or_404(id)
+@app.route("/products/<int:product_id>")
+def product_detail_view(product_id):
+    product = Product.query.get_or_404(product_id)
     return render_template("product_detail.html", product=product)
 
 
@@ -233,8 +233,6 @@ def product_favorite_view():
         favorite=product_ids,
         name_itmes="Избранные товары",
     )
-
-
 
 
 @app.route("/product/add", methods=["GET", "POST"])

@@ -8,6 +8,7 @@
       <th>ID</th>
       <th>Название</th>
       <th>Цена</th>
+      <th>Видимость</th>
       <th>Действия</th>
     </tr>
   </thead>
@@ -15,16 +16,12 @@
     {% for product in products %}
     <tr>
       <td>{{ product.id }}</td>
-      <td>{{ product.title }}</td>
+      <td><a href="{{ url_for('admin_edit_view', id_prod=product.id) }}">
+          {{ product.title }}
+        </a> </td>
       <td>{{ product.price }} ₽</td>
-      <td>
-        <a href="{{ url_for('admin_edit_view', id_prod=product.id) }}"
-           class="btn btn-sm btn-outline-primary">
-          ✏️ Редактировать
-        </a>
-
-
-        <form action="{{ url_for('admin_delete_view', id_prod=product.id) }}"
+      <td> {{ product.is_active }}</td>
+      <td>   <form action="{{ url_for('admin_delete_view', id_prod=product.id) }}"
               method="POST" class="d-inline"
               onsubmit="return confirm('Удалить товар?');">
           <button type="submit" class="btn btn-sm btn-outline-danger">

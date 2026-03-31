@@ -30,7 +30,7 @@
                   {# Информация о товаре #}
                   <div class="col-4">
                     <h5 class="mb-1">
-                      <a href="{{ url_for('product_detail_view', id=item.product.id) }}" class="text-decoration-none">
+                      <a href="{{ url_for('product_detail_view', product_id=item.product.id) }}" class="text-decoration-none">
                         {{ item.product.title }}
                       </a>
                     </h5>
