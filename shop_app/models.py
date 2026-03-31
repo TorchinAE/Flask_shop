@@ -36,6 +36,7 @@ class Product(db.Model):
             "price": float(self.price),
             "picture": self.picture,
             "is_active": self.is_active,
+            "order": self.order,
             "timestamp": self.timestamp.isoformat() if self.timestamp else None,
         }
 

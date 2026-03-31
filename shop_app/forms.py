@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
 from wtforms import StringField, SubmitField, TextAreaField, DecimalField, BooleanField
+from wtforms.fields.numeric import IntegerField
 from wtforms.fields.simple import PasswordField
 from wtforms.validators import DataRequired, Length, NumberRange, Email
 
@@ -27,6 +28,7 @@ class ProductForm(FlaskForm):
         ],
     )
     is_active = BooleanField("Активность товара", default=True)
+    order = IntegerField("Порядок отображения", validators=[NumberRange(min=1)])
     submit = SubmitField("Добавить")
 
 

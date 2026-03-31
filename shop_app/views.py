@@ -54,7 +54,7 @@ def index_view():
     else:
         products = (
             Product.query.filter_by(is_active=True)
-            .order_by(Product.timestamp.desc())
+            .order_by(Product.order.desc())
             .offset(offset)
             .limit(per_page)
             .all()
@@ -113,7 +113,7 @@ def profile_view():
 @login_required
 @user_is_admin
 def admin_view():
-    products = Product.query.order_by(Product.id.desc()).all()
+    products = Product.query.order_by(Product.order.desc()).all()
     return render_template("admin.html", products=products,  name_items='Все товары')
 
 #TODO исправить вставку картинки
@@ -149,6 +149,7 @@ def admin_edit_view(id_prod):
         product.price = form.price.data
         product.is_active = form.is_active.data
         product.picture = picture_filename
+        product.order = form.order.data
         db.session.commit()
         flash(f'Товар "{product.title}" обновлён!', 'success')
         current_app.logger.info(f'Товар "{product.title}" обновлён админом {current_user.id}')
@@ -240,6 +241,9 @@ def product_favorite_view():
 @user_is_admin
 def add_product():
     form = ProductForm()
+    if request.method == "GET" and not form.order.data:
+        form.order.data = Product.query.count() + 1
+
     if form.validate_on_submit():
         if form.picture.data:
             file = form.picture.data
@@ -258,7 +262,12 @@ def add_product():
             price=form.price.data,
             is_active=form.is_active.data,
             added_by=current_user.id,
+            order=form.order.data,
         )
+
+        products = Product.query.filter(Product.order >= form.order.data).order_by(Product.order).all()
+        for prod in products:
+            prod.order += 1
 
         db.session.add(product)
         db.session.commit()

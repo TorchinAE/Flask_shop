@@ -53,6 +53,15 @@
                     {{ form.is_active.label(class="form-check-label") }}
                 </div>
 
+                <!-- порядок -->
+                <div class="mb-3">
+                    {{ form.order.label(class="form-label") }}
+                    {{ form.order(class="form-control" + (" is-invalid" if form.order.errors else "")) }}
+                    {% for error in form.order.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
                 <!-- Кнопка -->
                 <div class="d-grid">
                     {{ form.submit(class="btn btn-primary btn-lg") }}
