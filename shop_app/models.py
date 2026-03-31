@@ -20,7 +20,7 @@ class Product(db.Model):
     )
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     added_by = db.Column(db.Integer, db.ForeignKey("users.id"))
-
+    order = db.Column(db.Integer, default=id)
     cart_items = db.relationship(
         "Cart", backref="product", lazy="dynamic", cascade="all, delete-orphan"
     )
