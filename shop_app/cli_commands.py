@@ -2,13 +2,29 @@ import click
 import csv
 import os
 from datetime import datetime, timezone
+
+from flask import current_app
 from flask.cli import with_appcontext
+
+@click.command("insert_order")
+@with_appcontext
+def insert_order() -> None:
+    """Проставляет порядок отображения товаров в базе данных"""
+    from .models import Product, db
+
+    products = Product.query.order_by(Product.order).all()
+    order = 1
+    for prod in products:
+        prod.order = order
+        order += 1
+    db.session.commit()
+    click.echo(f'✅ Проставлен порядок отображения товаров в базе данных {order} штук')
 
 
 @click.command("import_products")
 @click.option("--csv", "csv_file", default="products_def.csv", help="Путь к CSV файлу")
 @with_appcontext
-def import_products(csv_file):
+def import_products(csv_file) -> None:
     """Импортирует товары из CSV файла в базу данных"""
 
     from .models import Product, db

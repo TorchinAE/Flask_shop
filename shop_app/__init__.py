@@ -54,9 +54,8 @@ file_handler.setLevel(logging.INFO)
 app.logger.addHandler(file_handler)
 
 from .models import User, Product, Cart, Favorite
-from .cli_commands import import_products
+from .cli_commands import import_products, insert_order
 from . import cli_commands, error_handlers, views
 
-
-
-
+app.cli.add_command(insert_order)
+app.cli.add_command(import_products)
