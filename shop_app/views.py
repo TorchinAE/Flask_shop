@@ -103,6 +103,7 @@ def profile_view():
 
             db.session.commit()
             flash("Профиль обновлён успешно!", "success")
+            current_app.logger.info(f'Обновление профиля ({current_user.id}) {current_user.name}')
             return redirect(url_for("profile_view"))
         else:
             flash("Ошибка валидации данных", "danger")
@@ -141,7 +142,7 @@ def admin_edit_view(id_prod):
                     if os.path.exists(old_path):
                         try:
                             os.remove(old_path)
-                            current_app.logger.info(f'Удалено старое фото: {product.picture}')
+                            current_app.logger.info(f'Удалено старое фото: {product.picture} админом ({current_user.id}) {current_user.name}')
                         except Exception as e:
                             current_app.logger.warning(f'Не удалось удалить {product.picture}: {e}')
 
@@ -157,7 +158,7 @@ def admin_edit_view(id_prod):
             db.session.commit()
 
         flash(f'Товар "{product.title}" обновлён!', 'success')
-        current_app.logger.info(f'Товар "{product.title}" обновлён админом {current_user.id}')
+        current_app.logger.info(f'Товар "{product.title}" обновлён админом ({current_user.id}) {current_user.name}')
         return redirect(url_for('admin_view'))
 
     return render_template('product_add.html', form=form, product=product, editing=True)
@@ -170,7 +171,7 @@ def admin_toggle_active(id_prod):
     product.is_active = not product.is_active
     db.session.commit()
     current_app.logger.info(
-        f'Статус товара "{product.title}" изменён на {product.is_active} админом {current_user.id}'
+        f'Статус товара "{product.title}" изменён на {product.is_active} админом ({current_user.id}) {current_user.name}'
     )
     return redirect(url_for('admin_view'))
 
@@ -181,7 +182,7 @@ def admin_delete_view(id_prod):
     db.session.delete(product)
     db.commit()
     flash(f'Товар "{product.title}" удален!', 'success')
-    current_app.logger.info(f'Товар "{product.title}" удален админом {current_user.id}')
+    current_app.logger.info(f'Товар "{product.title}" удален админом ({current_user.id}) {current_user.name}')
     return redirect(url_for('admin_view'))
 
 @app.route("/logout/")
