@@ -19,6 +19,7 @@ from werkzeug.security import generate_password_hash
 from . import app, db, login_manager, mail
 from .decorators import user_is_admin
 from .forms import ProductForm, UserForLogin, RegisterForm, UserProfileForm
+from .helpers import change_order_number
 from .models import Product, User, Cart, Favorite
 
 
@@ -46,7 +47,7 @@ def index_view():
 
     if is_admin:
         products = (
-            Product.query.order_by(Product.timestamp.desc())
+            Product.query.order_by(Product.order.asc())
             .offset(offset)
             .limit(per_page)
             .all()
@@ -54,7 +55,7 @@ def index_view():
     else:
         products = (
             Product.query.filter_by(is_active=True)
-            .order_by(Product.order.desc())
+            .order_by(Product.order.asc())
             .offset(offset)
             .limit(per_page)
             .all()
@@ -113,7 +114,7 @@ def profile_view():
 @login_required
 @user_is_admin
 def admin_view():
-    products = Product.query.order_by(Product.order.desc()).all()
+    products = Product.query.order_by(Product.order.asc()).all()
     return render_template("admin.html", products=products,  name_items='Все товары')
 
 #TODO исправить вставку картинки
@@ -149,8 +150,12 @@ def admin_edit_view(id_prod):
         product.price = form.price.data
         product.is_active = form.is_active.data
         product.picture = picture_filename
-        product.order = form.order.data
-        db.session.commit()
+
+        if product.order != form.order.data:
+            change_order_number(product.id, form.order.data)
+        else:
+            db.session.commit()
+
         flash(f'Товар "{product.title}" обновлён!', 'success')
         current_app.logger.info(f'Товар "{product.title}" обновлён админом {current_user.id}')
         return redirect(url_for('admin_view'))
@@ -265,7 +270,7 @@ def add_product():
             order=form.order.data,
         )
 
-        products = Product.query.filter(Product.order >= form.order.data).order_by(Product.order).all()
+        products = Product.query.filter(Product.order > form.order.data).order_by(Product.order).all()
         for prod in products:
             prod.order += 1
 

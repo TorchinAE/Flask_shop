@@ -155,7 +155,13 @@ textarea {
     border-radius: 10px;
     transition: transform 0.3s ease;
 }
-
+.product-thumb {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;      /* Обрезка без искажений */
+    border-radius: 4px;     /* Скругление углов — опционально */
+    display: block;         /* Убирает лишние отступы */
+}
 /* ============================================
    ЭФФЕКТЫ ПРИ НАВЕДЕНИИ
    ============================================ */
