@@ -12,7 +12,8 @@
   <div class="row">
     {% for product in products %}
     <div class="col-12 col-lg-4 mb-4">
-      <section class="card h-100 rounded-custom shadow-sm position-relative d-flex flex-column product-image-container">
+      <section class="card h-100 rounded-custom shadow-sm position-relative d-flex flex-column
+                        {% if product.is_active %}product-image-container {% else %} grey-card {% endif %}">
 
         {# ✅ Иконка избранного #}
         <span class="favorite-icon-container position-absolute"
