@@ -117,7 +117,7 @@ def admin_view():
     products = Product.query.order_by(Product.order.asc()).all()
     return render_template("admin.html", products=products,  name_items='Все товары')
 
-#TODO исправить вставку картинки
+
 @app.route("/admin/edit/<int:id_prod>", methods=["GET", "POST"])
 @user_is_admin
 def admin_edit_view(id_prod):
@@ -162,6 +162,17 @@ def admin_edit_view(id_prod):
 
     return render_template('product_add.html', form=form, product=product, editing=True)
 
+
+@app.route("/admin/toggle-active/<int:id_prod>", methods=["POST"])
+@user_is_admin
+def admin_toggle_active(id_prod):
+    product = Product.query.get_or_404(id_prod)
+    product.is_active = not product.is_active
+    db.session.commit()
+    current_app.logger.info(
+        f'Статус товара "{product.title}" изменён на {product.is_active} админом {current_user.id}'
+    )
+    return redirect(url_for('admin_view'))
 
 @app.route('/admin/delete/<int:id_prod>')
 @user_is_admin

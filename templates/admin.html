@@ -34,11 +34,27 @@
         </a> </td>
       <td>{{ product.text[:150] }} {% if product.text|length>150 %}...{% endif %} </td>
       <td>{{ product.price }} ₽</td>
-      <td> {{ product.is_active }}</td>
+      <td>
+          <form action="{{ url_for('admin_toggle_active', id_prod=product.id) }}"
+                method="POST" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <div class="form-check form-switch">
+              <input class="form-check-input"
+                     type="checkbox"
+                     role="switch"
+                     id="active_{{ product.id }}"
+                     name="is_active"
+                     value="true"
+                     {% if product.is_active %}checked{% endif %}
+                     onchange="this.form.submit()">
+            </div>
+          </form>
+      </td>
       <td>{{ product.order }}</td>
       <td>   <form action="{{ url_for('admin_delete_view', id_prod=product.id) }}"
               method="POST" class="d-inline"
               onsubmit="return confirm('Удалить товар?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
           <button type="submit" class="btn btn-sm btn-outline-danger">
             Удалить
           </button>

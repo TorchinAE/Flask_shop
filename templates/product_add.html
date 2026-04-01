@@ -32,10 +32,24 @@
                 <!-- Фото -->
                 <div class="mb-3">
                     {{ form.picture.label(class="form-label") }}
+
+                    {% if editing and product and product.picture %}
+                    <div class="mb-2">
+                        <p class="text-muted small mb-1">Текущее изображение:</p>
+                        <img src="{{ url_for('static', filename=product.picture) }}"
+                             alt="{{ product.title }}"
+                             class="img-thumbnail"
+                             style="max-width: 200px; max-height: 200px; object-fit: cover;">
+                        <br>
+                        <small class="text-muted">{{ product.picture.split('/')[-1] }}</small>
+                    </div>
+                    {% endif %}
+
                     {{ form.picture(class="form-control" + (" is-invalid" if form.picture.errors else "")) }}
                     {% for error in form.picture.errors %}
                         <div class="invalid-feedback">{{ error }}</div>
                     {% endfor %}
+                    <div class="form-text">Оставьте пустым, чтобы не менять изображение</div>
                 </div>
 
                 <!-- Цена -->
