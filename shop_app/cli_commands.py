@@ -1,7 +1,10 @@
 import click
 import csv
+import json
 import os
 from datetime import datetime, timezone
+from sqlalchemy import select
+from . import db
 
 from flask import current_app
 from flask.cli import with_appcontext
@@ -20,9 +23,59 @@ def insert_order() -> None:
     db.session.commit()
     click.echo(f'✅ Проставлен порядок отображения товаров в базе данных {order} штук')
 
+@click.command("create_csv")
+@click.option("--output", "-o", default="export_products.csv", help="Имя выходного файла")
+@click.option("--model", "-m", default="Product",
+              type=click.Choice(["Product", "User", "Cart", "Favorite"], case_sensitive=False),
+              help="Модель для экспорта")
+@with_appcontext
+def create_csv(output, model):
+    """Экспорт данных из БД в CSV-файл."""
+    # Динамический импорт модели
+    if model == "Product":
+        from .models import Product as Model
+    elif model == "User":
+        from .models import User as Model
+    elif model == "Cart":
+        from .models import Cart as Model
+    elif model == "Favorite":
+        from .models import Favorite as Model
+    else:
+        click.echo(f"❌ Модель '{model}' не поддерживается")
+        return
+
+    # Запрос данных (SQLAlchemy 2.0 синтаксис)
+    stmt = select(Model)
+    records = db.session.execute(stmt).scalars().all()
+
+    if not records:
+        click.echo(f"⚠️  Таблица {model} пуста. Нечего экспортировать.")
+        return
+
+    # Получаем имена колонок из таблицы
+    columns = [col.name for col in Model.__table__.columns]
+
+    # Запись в CSV
+    with open(output, "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=columns)
+        writer.writeheader()
+        for record in records:
+            row = {}
+            for col in columns:
+                val = getattr(record, col)
+                # Преобразование типов для безопасной сериализации
+                if hasattr(val, "isoformat"):  # datetime
+                    row[col] = val.isoformat()
+                elif isinstance(val, (dict, list)):
+                    row[col] = json.dumps(val, ensure_ascii=False)
+                else:
+                    row[col] = str(val) if val is not None else ""
+            writer.writerow(row)
+
+    click.echo(f"✅ Экспортировано {len(records)} записей в {output}")
 
 @click.command("import_products")
-@click.option("--csv", "csv_file", default="products_def.csv", help="Путь к CSV файлу")
+@click.option("--csv", "csv_file", default="export_products.csv", help="Путь к CSV файлу")
 @with_appcontext
 def import_products(csv_file) -> None:
     """Импортирует товары из CSV файла в базу данных"""
