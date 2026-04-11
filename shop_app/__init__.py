@@ -1,6 +1,7 @@
 import logging
 import os
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask
@@ -14,15 +15,15 @@ from settings import Config
 
 load_dotenv()
 csrf = CSRFProtect()
-basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+basedir = Path(__file__).resolve().parent.parent
 login_manager = LoginManager()
 db = SQLAlchemy()
 migrate = Migrate()
 mail = Mail()
 app = Flask(
     __name__,
-    template_folder=os.path.join(basedir, "templates"),
-    static_folder=os.path.join(basedir, "static"),
+    template_folder=basedir / "templates",
+    static_folder=basedir / "static",
 )
 app.config.from_object(Config)
 login_manager.init_app(app)
@@ -54,8 +55,9 @@ file_handler.setLevel(logging.INFO)
 app.logger.addHandler(file_handler)
 
 from .models import User, Product, Cart, Favorite
-from .cli_commands import import_products, insert_order
+from .cli_commands import import_products, insert_order, create_csv
 from . import cli_commands, error_handlers, views
 
 app.cli.add_command(insert_order)
 app.cli.add_command(import_products)
+app.cli.add_command(create_csv)

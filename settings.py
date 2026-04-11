@@ -32,3 +32,9 @@ class Config(object):
     пн - пт : 08:00 - 17:00
     сб    :  08:00 - 13:00
     вск    :  выходной"""
+
+
+class TestConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    WTF_CSRF_ENABLED = False
