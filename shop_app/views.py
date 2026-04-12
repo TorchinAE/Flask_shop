@@ -27,10 +27,12 @@ from .models import Product, User, Cart, Favorite
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+
 def generate_unique_filename(filename):
     """Генерирует уникальное имя файла"""
     ext = filename.rsplit(".", 1)[1].lower() if "." in filename else "jpg"
     return f"{uuid.uuid4().hex}.{ext}"
+
 
 @app.route("/", methods=["GET"])
 def index_view():
@@ -83,11 +85,13 @@ def login_view():
         user = User.query.filter_by(email=form.email.data).first()
         if not user or not user.check_password(form.password.data):
             flash("Не верный адрес или пароль", "danger")
-            current_app.logger.warning(f'Попытка входа. Не верный пароль. {form.email}')
+            current_app.logger.warning(f"Попытка входа. Не верный пароль. {form.email}")
             return render_template("login.html", form=form)
         login_user(user)
         flash(f"Добро пожаловать, {user.name}!", "success")
-        current_app.logger.info(f'Вход в систему ({current_user.id}){current_user.name}')
+        current_app.logger.info(
+            f"Вход в систему ({current_user.id}){current_user.name}"
+        )
         return redirect(url_for("index_view"))
     return render_template("login.html", form=form)
 
@@ -103,7 +107,9 @@ def profile_view():
 
             db.session.commit()
             flash("Профиль обновлён успешно!", "success")
-            current_app.logger.info(f'Обновление профиля ({current_user.id}) {current_user.name}')
+            current_app.logger.info(
+                f"Обновление профиля ({current_user.id}) {current_user.name}"
+            )
             return redirect(url_for("profile_view"))
         else:
             flash("Ошибка валидации данных", "danger")
@@ -116,7 +122,7 @@ def profile_view():
 @user_is_admin
 def admin_view():
     products = Product.query.order_by(Product.order.asc()).all()
-    return render_template("admin.html", products=products,  name_items='Все товары')
+    return render_template("admin.html", products=products, name_items="Все товары")
 
 
 @app.route("/admin/edit/<int:id_prod>", methods=["GET", "POST"])
@@ -132,19 +138,23 @@ def admin_edit_view(id_prod):
 
             if file.filename:
                 filename = generate_unique_filename(file.filename)
-                save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+                save_path = os.path.join(current_app.config["UPLOAD_FOLDER"], filename)
                 os.makedirs(os.path.dirname(save_path), exist_ok=True)
                 file.save(save_path)
-                picture_filename = f'uploads/products/{filename}'
+                picture_filename = f"uploads/products/{filename}"
 
                 if product.picture:
-                    old_path = os.path.join('static', product.picture)
+                    old_path = os.path.join("static", product.picture)
                     if os.path.exists(old_path):
                         try:
                             os.remove(old_path)
-                            current_app.logger.info(f'Удалено старое фото: {product.picture} админом ({current_user.id}) {current_user.name}')
+                            current_app.logger.info(
+                                f"Удалено старое фото: {product.picture} админом ({current_user.id}) {current_user.name}"
+                            )
                         except Exception as e:
-                            current_app.logger.warning(f'Не удалось удалить {product.picture}: {e}')
+                            current_app.logger.warning(
+                                f"Не удалось удалить {product.picture}: {e}"
+                            )
 
         product.title = form.title.data
         product.text = form.text.data
@@ -157,11 +167,13 @@ def admin_edit_view(id_prod):
         else:
             db.session.commit()
 
-        flash(f'Товар "{product.title}" обновлён!', 'success')
-        current_app.logger.info(f'Товар "{product.title}" обновлён админом ({current_user.id}) {current_user.name}')
-        return redirect(url_for('admin_view'))
+        flash(f'Товар "{product.title}" обновлён!', "success")
+        current_app.logger.info(
+            f'Товар "{product.title}" обновлён админом ({current_user.id}) {current_user.name}'
+        )
+        return redirect(url_for("admin_view"))
 
-    return render_template('product_add.html', form=form, product=product, editing=True)
+    return render_template("product_add.html", form=form, product=product, editing=True)
 
 
 @app.route("/admin/toggle-active/<int:id_prod>", methods=["POST"])
@@ -173,22 +185,27 @@ def admin_toggle_active(id_prod):
     current_app.logger.info(
         f'Статус товара "{product.title}" изменён на {product.is_active} админом ({current_user.id}) {current_user.name}'
     )
-    return redirect(url_for('admin_view'))
+    return redirect(url_for("admin_view"))
 
-@app.route('/admin/delete/<int:id_prod>')
+
+@app.route("/admin/delete/<int:id_prod>", methods=["POST"])
 @user_is_admin
 def admin_delete_view(id_prod):
-    product = Product.query.get_or_404(id=id_prod)
+    product = Product.query.get_or_404(id_prod)
+    product_title = product.title
     db.session.delete(product)
-    db.commit()
-    flash(f'Товар "{product.title}" удален!', 'success')
-    current_app.logger.info(f'Товар "{product.title}" удален админом ({current_user.id}) {current_user.name}')
-    return redirect(url_for('admin_view'))
+    db.session.commit()
+    flash(f'Товар "{product_title}" удален!', "success")
+    current_app.logger.info(
+        f'Товар "{product_title}" удален админом ({current_user.id}) {current_user.name}'
+    )
+    return redirect(url_for("admin_view"))
+
 
 @app.route("/logout/")
 @login_required
 def logout_view():
-    current_app.logger.info(f'Выход из системы ({current_user.id}){current_user.name}')
+    current_app.logger.info(f"Выход из системы ({current_user.id}){current_user.name}")
     logout_user()
     flash("Вы вышли из системы", "info")
     return redirect(url_for("index_view"))
@@ -217,7 +234,9 @@ def register_view():
         db.session.commit()
 
         flash("Регистрация успешна! Теперь войдите.", "success")
-        current_app.logger.info(f'Регистрация нового пользователя ({user.id}) {user.name}')
+        current_app.logger.info(
+            f"Регистрация нового пользователя ({user.id}) {user.name}"
+        )
         return redirect(url_for("login_view"))
     return render_template("register.html", form=form)
 
@@ -282,7 +301,11 @@ def add_product():
             order=form.order.data,
         )
 
-        products = Product.query.filter(Product.order > form.order.data).order_by(Product.order).all()
+        products = (
+            Product.query.filter(Product.order > form.order.data)
+            .order_by(Product.order)
+            .all()
+        )
         for prod in products:
             prod.order += 1
 
@@ -404,18 +427,19 @@ def checkout_view():
     msg.body = text
     try:
         mail.send(msg)
-        checkout_text = ''
+        checkout_text = ""
         for item in cart_items:
             item.sale_at = datetime.now(timezone.utc)
-            checkout_text += f'- {item.product.title} - {item.count}\n'
+            checkout_text += f"- {item.product.title} - {item.count}\n"
         db.session.commit()
 
-
-        current_app.logger.info(f'\nЗаказ размещен {current_user.name}({current_user.id})\n{checkout_text}Итого: {total_price}руб.\n')
+        current_app.logger.info(
+            f"\nЗаказ размещен {current_user.name}({current_user.id})\n{checkout_text}Итого: {total_price}руб.\n"
+        )
         flash("Заказ размещён!", category="message")
     except Exception as e:
         db.session.rollback()
-        current_app.logger.warning(f'Ошибка отправки заказа: {e}')
+        current_app.logger.warning(f"Ошибка отправки заказа: {e}")
         flash("Ошибка отправки заказа", "danger")
     return redirect(url_for("index_view"))
 
