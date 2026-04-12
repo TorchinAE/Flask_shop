@@ -22,12 +22,7 @@
                 <a class="nav-link" href="{{ url_for('product_favorite_view') }}">
                 Избранное
                 </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('profile_view') }}">
-                {{ current_user.name }}
-              </a>
-            </li>
+
 
             {% if current_user.is_admin %}
             <li class="nav-item">
@@ -64,6 +59,12 @@
               </a>
             </li>
           {% endif %}
+          </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('profile_view') }}">
+                {{ current_user.name }}
+              </a>
+            </li>
         </ul>
       </div>
     </div>
