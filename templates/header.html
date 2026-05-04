@@ -1,73 +1,40 @@
-<header class="pt-3 header-with-bg"> 
-  <nav class="navbar navbar-expand-lg navbar-light">
-    <div class="container">
+<header class="site-header">
+  <nav class="container site-nav" aria-label="Основная навигация">
+    <a class="brand-link" href="{{ url_for('index_view') }}" aria-label="Ремсервис 37, на главную">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="brand-logo" />
+      <span class="brand-copy">
+        <span class="brand-title">Ремсервис 37</span>
+        <span class="brand-subtitle">Пилы, сервис и оснастка</span>
+      </span>
+    </a>
 
-      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-        <ul class="nav nav-pills">
-          <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('index_view') }}">
-              Товары
-            </a>
-          </li>
+    <button class="nav-toggle" type="button" aria-label="Открыть меню" aria-controls="site-menu" aria-expanded="false" data-menu-toggle>
+      <span class="nav-toggle-lines" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
 
+    <div class="site-menu" id="site-menu" data-menu>
+      <a class="site-link" href="{{ url_for('index_view') }}">Каталог</a>
+      <a class="site-link" href="{{ url_for('contacts_view') }}">Контакты</a>
 
+      {% if current_user.is_authenticated %}
+        <a class="site-link" href="{{ url_for('cart_view') }}">Корзина</a>
+        <a class="site-link" href="{{ url_for('product_favorite_view') }}">Избранное</a>
+        <a class="site-link" href="{{ url_for('profile_view') }}">{{ current_user.name or 'Профиль' }}</a>
 
-          {% if current_user.is_authenticated %}
-            <li class="nav-item">
-               <a class="nav-link" href="{{ url_for('cart_view') }}">
-                Корзина
-               </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url_for('product_favorite_view') }}">
-                Избранное
-                </a>
+        {% if current_user.is_admin %}
+          <a class="site-link site-link-muted" href="{{ url_for('admin_view') }}">Админка</a>
+          <a class="site-link site-link-muted" href="{{ url_for('add_product') }}">Добавить товар</a>
+        {% endif %}
 
-
-            {% if current_user.is_admin %}
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('admin_view') }}">
-                Admin панель
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('add_product') }}">
-                Добавить товар
-              </a>
-            </li>
-            {% endif %}
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('contacts_view') }}">
-                Контакты
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('logout_view') }}">
-                Выйти
-              </a>
-            </li>
-          {% else %}
-            {# 🔓 Неавторизованный пользователь #}
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('login_view') }}">
-                Войти
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('register_view') }}">
-                Регистрация
-              </a>
-            </li>
-          {% endif %}
-          </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('profile_view') }}">
-                {{ current_user.name }}
-              </a>
-            </li>
-        </ul>
-      </div>
+        <a class="site-link site-link-ghost" href="{{ url_for('logout_view') }}">Выйти</a>
+      {% else %}
+        <a class="site-link" href="{{ url_for('login_view') }}">Войти</a>
+        <a class="site-link site-link-cta" href="{{ url_for('register_view') }}">Регистрация</a>
+      {% endif %}
     </div>
   </nav>
-
 </header>

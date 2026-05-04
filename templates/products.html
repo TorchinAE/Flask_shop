@@ -2,62 +2,50 @@
 {% block title %}{{ name_items }} Ремсервис 37{% endblock %}
 
 {% block content %}
-<section class="container my-5">
-  <div class="row">
-    <div class="col-12">
-      <h1 class="mb-4">{{ name_items }}</h1>
-    </div>
+<section class="container page-section products-page">
+  <div class="page-heading">
+    <p class="eyebrow">{{ name_items }}</p>
+    <h1>Подробнее</h1>
+    <p class="page-lead">Подберите пилу, защиту или расходники для работы дома, в мастерской и на участке.</p>
   </div>
 
-  <div class="row">
+  <div class="product-grid">
     {% for product in products %}
-    <div class="col-12 col-lg-4 mb-4">
-      <section class="card h-100 rounded-custom shadow-sm position-relative d-flex flex-column
-                        {% if product.is_active %}product-image-container {% else %} grey-card {% endif %}">
-
-        {# ✅ Иконка избранного #}
-        <span class="favorite-icon-container position-absolute"
-              style="top: 10px; right: 10px; z-index: 10; cursor: pointer;"
+      <article class="product-card {% if not product.is_active %}product-card--inactive{% endif %}">
+        <button type="button"
+              class="favorite-icon-container favorite-button"
               data-product-id="{{ product.id }}"
               data-is-favorite="{% if product.id in favorite %}true{% else %}false{% endif %}"
               title="{% if product.id in favorite %}Удалить из избранного{% else %}Добавить в избранное{% endif %}">
           {% set favor_icon = 'img/favor.png' if product.id in favorite else 'img/favor_black.png' %}
           <img src="{{ url_for('static', filename=favor_icon) }}"
-               alt="❤️"
-               class="favor-icon"
-               style="width: 32px; height: 32px;" />
-        </span>
+               alt=""
+               class="favor-icon" />
+        </button>
 
-        {# ✅ Изображение #}
-        <div class="product-image-container" style="flex-shrink: 0;">
-          <a href="{{ url_for('product_detail_view', product_id=product.id) }}">
-            {% if product.picture %}
-              <img src="{{ url_for('static', filename=product.picture) }}"
-                   alt="{{ product.title }}"
-                   class="card-img-top product-image"
-                   decoding="async"
-                   loading="lazy"/>
-            {% else %}
-              <img src="{{ url_for('static', filename='img/NoPictureProduct.png') }}"
-                   alt="Нет фото"
-                   class="card-img-top product-image" />
-            {% endif %}
-          </a>
-        </div>
+        <a class="product-card__media" href="{{ url_for('product_detail_view', product_id=product.id) }}">
+          {% if product.picture %}
+            <img src="{{ url_for('static', filename=product.picture) }}"
+                 alt="{{ product.title }}"
+                 class="product-card__image"
+                 decoding="async"
+                 loading="lazy"/>
+          {% else %}
+            <img src="{{ url_for('static', filename='img/NoPictureProduct.PNG') }}"
+                 alt="Нет фото"
+                 class="product-card__image" />
+          {% endif %}
+        </a>
 
-        {# ✅ Карточка с flex для выравнивания #}
-        <div class="card-body d-flex flex-column" style="flex-grow: 1;">
-
-          {# Заголовок #}
-          <h2 class="card-title" style="min-height: 60px;">
+        <div class="product-card__body">
+          <h2 class="product-card__title">
             <a href="{{ url_for('product_detail_view', product_id=product.id) }}"
-               class="text-decoration-none text-dark stretched-link">
+               class="text-decoration-none">
               {{ product.title }}
             </a>
           </h2>
 
-          {# Описание #}
-          <p class="card-text flex-grow-1" style="min-height: 80px;">
+          <p class="product-card__text">
             {% if product.text and product.text|length > 150 %}
               {{ product.text[:150] }}...
             {% elif product.text %}
@@ -67,35 +55,29 @@
             {% endif %}
           </p>
 
-          {# ✅ Цена — всегда внизу перед кнопкой #}
-          <p class="fw-bold fs-5 mb-3">
-            Цена: {{ product.price }} ₽
-          </p>
-
-          {# ✅ Кнопка — всегда в самом низу #}
-          <a href="{{ url_for('product_detail_view', product_id=product.id) }}"
-             class="btn btn-primary mt-auto button">
-            Подробнее
-          </a>
-
+          <div class="product-card__footer">
+            <p class="product-card__price"><span>Цена</span>{{ product.price }} ₽</p>
+            <a href="{{ url_for('product_detail_view', product_id=product.id) }}"
+               class="btn btn-primary button w-100">
+              Подробнее
+            </a>
+          </div>
         </div>
-      </section>
-    </div>
+      </article>
     {% else %}
-    <div class="col-12">
-      <p>Товары не найдены.</p>
-    </div>
+      <div class="empty-state">
+        <h2>Товары не найдены</h2>
+        <p class="mb-0">В каталоге пока нет позиций для отображения.</p>
+      </div>
     {% endfor %}
   </div>
 
-  {# ПАГИНАЦИЯ #}
   {% if total_pages > 1 %}
   <div class="row mt-4">
     <div class="col-12">
       <nav aria-label="Пагинация товаров">
         <ul class="pagination justify-content-center">
 
-          {# ← Кнопка "Первая" #}
           {% if page > 1 %}
           <li class="page-item">
             <a class="page-link" href="{{ url_for('index_view', page=1) }}" title="Первая страница">
@@ -104,14 +86,12 @@
           </li>
           {% endif %}
 
-          {# ← Кнопка "Назад" #}
           <li class="page-item {% if page <= 1 %}disabled{% endif %}">
             <a class="page-link" href="{{ url_for('index_view', page=page-1) if page > 1 else '#' }}" aria-label="Предыдущая">
               ← Назад
             </a>
           </li>
 
-          {# ← Номера страниц #}
           {% for p in range(1, total_pages + 1) %}
             {% if p == page %}
 
@@ -124,21 +104,18 @@
                 <a class="page-link" href="{{ url_for('index_view', page=p) }}">{{ p }}</a>
               </li>
             {% elif p == page - 3 or p == page + 3 %}
-              {# ← Многоточие #}
               <li class="page-item disabled">
                 <span class="page-link">...</span>
               </li>
             {% endif %}
           {% endfor %}
 
-          {# ← Кнопка "Вперёд" #}
           <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
             <a class="page-link" href="{{ url_for('index_view', page=page+1) if page < total_pages else '#' }}" aria-label="Следующая">
               Вперёд →
             </a>
           </li>
 
-          {# ← Кнопка "Последняя" #}
           {% if page < total_pages %}
           <li class="page-item">
             <a class="page-link" href="{{ url_for('index_view', page=total_pages) }}" title="Последняя страница">
@@ -150,7 +127,6 @@
         </ul>
       </nav>
 
-      {# ← Информация о странице #}
       <p class="text-center text-muted small">
         Страница {{ page }} из {{ total_pages }}
       </p>

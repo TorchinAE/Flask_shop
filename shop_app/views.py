@@ -71,7 +71,7 @@ def index_view():
         per_page=per_page,
         offset=offset,
         favorite=favorite,
-        name_itmes="Все товары",
+        name_items="Все товары",
     )
 
 
@@ -122,7 +122,7 @@ def profile_view():
 @user_is_admin
 def admin_view():
     products = Product.query.order_by(Product.order.asc()).all()
-    return render_template("admin.html", products=products, name_items="Все товары")
+    return render_template("admin.html", products=products, name_items="Все товары Админ панель")
 
 
 @app.route("/admin/edit/<int:id_prod>", methods=["GET", "POST"])
@@ -233,11 +233,12 @@ def register_view():
         db.session.add(user)
         db.session.commit()
 
-        flash("Регистрация успешна! Теперь войдите.", "success")
+        flash(f"Регистрация успешна! Добро пожаловать {user.name}.", "success")
         current_app.logger.info(
             f"Регистрация нового пользователя ({user.id}) {user.name}"
         )
-        return redirect(url_for("login_view"))
+        login_user(user)
+        return redirect(url_for("index_view"))
     return render_template("register.html", form=form)
 
 
@@ -268,7 +269,7 @@ def product_favorite_view():
         per_page=per_page,
         offset=offset,
         favorite=product_ids,
-        name_itmes="Избранные товары",
+        name_items="Избранные товары",
     )
 
 
@@ -316,7 +317,7 @@ def add_product():
         current_app.logger.info(f'Товар "{product.title}" добавлен {current_user.id}')
         return redirect(url_for("index_view"))
 
-    return render_template("product_add.html", form=form)
+    return render_template("product_add.html", form=form, name_items='Новый товар')
 
 
 @app.route("/cart/add/<int:product_id>", methods=["POST"])
@@ -351,7 +352,11 @@ def cart_view():
     favorites = Favorite.query.filter_by(user_id=current_user.id)
     favorite = [fav.product_id for fav in favorites]
     return render_template(
-        "cart.html", cart_items=cart_items, total_price=total_price, favorite=favorite
+        "cart.html",
+        cart_items=cart_items,
+        total_price=total_price,
+        favorite=favorite,
+        name_items="Корзина"
     )
 
 

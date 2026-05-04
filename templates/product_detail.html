@@ -2,78 +2,76 @@
 {% block title %}{{ product.title }}{% endblock %}
 
 {% block content %}
-<section class="container my-5">
-  <div class="row">
-    {# Левая колонка: Изображение #}
-    <div class="col-12 col-lg-6 mb-4 mb-lg-0">
-      <div class="product-image-container-detail">
-        {% if product.picture %}
-          <img src="{{ url_for('static', filename=product.picture) }}"
-               alt="{{ product.title }}"
-               class="product-image-detail" />
-        {% else %}
-          <img src="{{ url_for('static', filename='img/NoPictureProduct.PNG') }}"
-               alt="Нет фото"
-               class="product-image-detail" />
-        {% endif %}
-      </div>
+<section class="container page-section product-detail-page">
+  <p class="mb-4">
+    <a href="{{ url_for('index_view') }}" class="text-link">← Вернуться к каталогу</a>
+  </p>
+
+  <div class="product-detail-layout">
+    <div class="product-detail-media">
+      {% if product.picture %}
+        <img src="{{ url_for('static', filename=product.picture) }}"
+             alt="{{ product.title }}"
+             class="product-detail-image" />
+      {% else %}
+        <img src="{{ url_for('static', filename='img/NoPictureProduct.PNG') }}"
+             alt="Нет фото"
+             class="product-detail-image" />
+      {% endif %}
     </div>
 
-    {# Правая колонка: Информация о товаре #}
-    <div class="col-12 col-lg-6">
-      <h1 class="mb-4">{{ product.title }}</h1>
-      <p class="lead">{{ product.text }}</p>
-      <p class="fw-bold fs-4">Цена: {{ product.price }} ₽</p>
+    <aside class="product-purchase-panel">
+      <p class="eyebrow">Карточка товара</p>
+      <h1 class="mb-3">{{ product.title }}</h1>
+      <p class="product-description">{{ product.text }}</p>
 
-      {# Счётчик количества #}
-      <div class="mt-4">
-        <label class="form-label fw-bold">Количество:</label>
-        <div class="input-group quantity-selector" style="max-width: 200px;">
-          <button class="btn btn-outline-secondary" type="button" id="btn-minus">
-            −
-          </button>
-          <input type="number"
-                 class="form-control text-center"
-                 id="quantity"
-                 name="quantity"
-                 value="1"
-                 min="1"
-                 max="99"
-                 readonly />
-          <button class="btn btn-outline-secondary" type="button" id="btn-plus">
-            +
-          </button>
-        </div>
+      <div class="price-panel">
+        <span>Цена</span>
+        <strong>{{ product.price }} ₽</strong>
       </div>
 
-      {# Кнопки действий #}
-      <div class="mt-4">
-        <a href="{{ url_for('index_view') }}" class="btn btn-secondary button-grey">
-          ← Назад к каталогу
-        </a>
-
-        {# Форма добавления в корзину #}
-        <form action="{{ url_for('add_to_cart', product_id=product.id) }}"
-              method="POST"
-              class="d-inline">
+      <form action="{{ url_for('add_to_cart', product_id=product.id) }}"
+            method="POST">
+        <div class="quantity-row">
+          <label class="form-label fw-bold" for="quantity">Количество</label>
+          <div class="input-group quantity-selector">
+            <button class="btn btn-outline-secondary" type="button" id="btn-minus" aria-label="Уменьшить количество">
+              −
+            </button>
+            <input type="number"
+                   class="form-control text-center"
+                   id="quantity"
+                   name="quantity_display"
+                   value="1"
+                   min="1"
+                   max="99"
+                   readonly />
+            <button class="btn btn-outline-secondary" type="button" id="btn-plus" aria-label="Увеличить количество">
+              +
+            </button>
+          </div>
           <input type="hidden" name="quantity" id="hidden-quantity" value="1" />
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-          <button type="submit" class="btn btn-primary ms-2 button">
-            🛒 В корзину
-          </button>
-        </form>
-      </div>
+        </div>
 
-      {# Итоговая сумма #}
-      <div class="mt-3">
-        <p class="text-muted">Итого: <span class="fw-bold fs-4" id="total-price">{{ product.price }} ₽</span></p>
+        <div class="product-actions">
+          <button type="submit" class="btn btn-primary button">
+            В корзину
+          </button>
+          <a href="{{ url_for('index_view') }}" class="btn btn-secondary button-grey">
+            Назад
+          </a>
+        </div>
+      </form>
+
+      <div class="total-strip">
+        Итого: <strong id="total-price">{{ product.price }} ₽</strong>
       </div>
-    </div>
+    </aside>
   </div>
 </section>
 {% endblock %}
 
-{# JavaScript для счётчика #}
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -83,10 +81,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const hiddenQuantity = document.getElementById('hidden-quantity');
     const totalPriceEl = document.getElementById('total-price');
 
-    // ← Получаем цену товара (убираем пробелы и символ ₽)
     const price = {{ product.price }};
 
-    // ← Функция обновления суммы
     function updateTotal() {
         const qty = parseInt(quantityInput.value);
         const total = (price * qty).toFixed(2);
@@ -94,7 +90,6 @@ document.addEventListener('DOMContentLoaded', function() {
         hiddenQuantity.value = qty;
     }
 
-    // ← Кнопка минус
     btnMinus.addEventListener('click', function() {
         let qty = parseInt(quantityInput.value);
         if (qty > 1) {
@@ -104,7 +99,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // ← Кнопка плюс
     btnPlus.addEventListener('click', function() {
         let qty = parseInt(quantityInput.value);
         if (qty < 99) {

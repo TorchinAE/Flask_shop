@@ -2,134 +2,113 @@
 {% block title %}Корзина{% endblock %}
 
 {% block content %}
-<section class="container my-5">
-  <h1 class="mb-4">Ваша корзина</h1>
+<section class="container page-section cart-page">
+  <div class="page-heading">
+    <p class="eyebrow">{{ name_items }}</p>
+    <h1>Ваш заказ</h1>
+    <p class="page-lead">Проверьте количество товаров перед оформлением. Сумма обновляется сразу на странице.</p>
+  </div>
 
   {% if cart_items %}
-    <div class="row">
-      {# ✅ Список товаров в корзине #}
-      <div class="col-12 col-lg-8">
-        <div class="card shadow-sm">
-          <div class="card-body">
-            {% for item in cart_items %}
-              <div class="cart-item mb-3 pb-3 border-bottom" data-item-id="{{ item.id }}" data-price="{{ item.product.price }}">
-                <div class="row align-items-center">
-                  {# Изображение товара #}
-                  <div class="col-2">
-                    {% if item.product.picture %}
-                      <img src="{{ url_for('static', filename=item.product.picture) }}"
-                           alt="{{ item.product.title }}"
-                           class="img-fluid rounded" />
-                    {% else %}
-                      <img src="{{ url_for('static', filename='img/NoPictureProduct.PNG') }}"
-                           alt="Нет фото"
-                           class="img-fluid rounded" />
-                    {% endif %}
-                  </div>
-
-                  {# Информация о товаре #}
-                  <div class="col-4">
-                    <h5 class="mb-1">
-                      <a href="{{ url_for('product_detail_view', product_id=item.product.id) }}" class="text-decoration-none">
-                        {{ item.product.title }}
-                      </a>
-                    </h5>
-                    <p class="text-muted small mb-0">{{ item.product.price }} ₽ за шт.</p>
-                  </div>
-
-                  {# ✅ Количество с кнопками - и + #}
-                  <div class="col-2">
-                    <div class="input-group quantity-selector" style="max-width: 120px;">
-                      <button class="btn btn-outline-secondary btn-sm btn-minus" type="button">
-                        −
-                      </button>
-                      <input type="number"
-                             class="form-control form-control-sm text-center quantity-input"
-                             value="{{ item.count }}"
-                             min="1"
-                             max="99"
-                             readonly />
-                      <button class="btn btn-outline-secondary btn-sm btn-plus" type="button">
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {# Сумма по позиции #}
-                  <div class="col-2 text-end">
-                    <span class="fw-bold item-total">{{ (item.product.price * item.count) | round(2) }} ₽</span>
-                  </div>
-
-                  {# Кнопка удаления #}
-                  <div class="col-2 text-end">
-                      <div class="d-inline-flex align-items-center gap-2">
-
-                        <form action="{{ url_for('remove_from_cart', item_id=item.id) }}"
-                              method="POST"
-                              class="d-inline">
-                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                          <button type="submit" class="btn btn-outline-danger btn-sm">
-                            Удалить
-                          </button>
-                        </form>
-
-                        <span class="favorite-icon-container"
-                              data-product-id="{{ item.product.id }}"
-                              data-is-favorite="{% if item.product.id in favorite %}true{% else %}false{% endif %}"
-                              title="{% if item.product.id in favorite %}Удалить из избранного{% else %}Добавить в избранное{% endif %}"
-                              style="cursor: pointer;">
-
-                          {% set favor_icon = 'img/favor.png' if item.product.id in favorite else 'img/favor_black.png' %}
-                          <img src="{{ url_for('static', filename=favor_icon) }}"
-                               alt="❤️"
-                               class="favor-icon" />
-                        </span>
-
-                      </div>
-                  </div>
-                </div>
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-
-      {# ✅ Итоговая сумма #}
-      <div class="col-12 col-lg-4">
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h4 class="card-title mb-3">Итого:</h4>
-            <div class="d-flex justify-content-between mb-2">
-              <span>Товары:</span>
-              <span id="total-items">{{ cart_items | length }} шт.</span>
-            </div>
-            <div class="d-flex justify-content-between mb-3">
-              <span class="fw-bold">Сумма:</span>
-              <span class="fw-bold fs-4" id="total-price">{{ total_price | round(2) }} ₽</span>
-            </div>
-            <form action="{{ url_for('checkout_view') }}" method="POST" class="d-inline w-100">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-              <button type="submit" class="btn btn-primary w-100 button">
-                Оформить заказ
-              </button>
-            </form>
-            <a href="{{ url_for('index_view') }}" class="btn btn-outline-secondary w-100 mt-2 button-grey">
-              Продолжить покупки
+    <div class="cart-layout">
+      <div class="cart-list">
+        {% for item in cart_items %}
+          <article class="cart-item" data-item-id="{{ item.id }}" data-price="{{ item.product.price }}">
+            <a class="cart-item__image" href="{{ url_for('product_detail_view', product_id=item.product.id) }}">
+              {% if item.product.picture %}
+                <img src="{{ url_for('static', filename=item.product.picture) }}"
+                     alt="{{ item.product.title }}" />
+              {% else %}
+                <img src="{{ url_for('static', filename='img/NoPictureProduct.PNG') }}"
+                     alt="Нет фото" />
+              {% endif %}
             </a>
-          </div>
-        </div>
+
+            <div class="cart-item__main">
+              <h2>
+                <a href="{{ url_for('product_detail_view', product_id=item.product.id) }}">
+                  {{ item.product.title }}
+                </a>
+              </h2>
+              <p class="cart-item__meta">{{ item.product.price }} ₽ за шт.</p>
+
+              <div class="input-group quantity-selector">
+                <button class="btn btn-outline-secondary btn-sm btn-minus" type="button" aria-label="Уменьшить количество">
+                  −
+                </button>
+                <input type="number"
+                       class="form-control form-control-sm text-center quantity-input"
+                       value="{{ item.count }}"
+                       min="1"
+                       max="99"
+                       readonly />
+                <button class="btn btn-outline-secondary btn-sm btn-plus" type="button" aria-label="Увеличить количество">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="cart-item__side">
+              <div class="cart-item__total">
+                Сумма
+                <strong class="item-total">{{ (item.product.price * item.count) | round(2) }} ₽</strong>
+              </div>
+
+              <div class="cart-item__actions">
+                <form action="{{ url_for('remove_from_cart', item_id=item.id) }}"
+                      method="POST"
+                      class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-outline-danger btn-sm">
+                    Удалить
+                  </button>
+                </form>
+
+                <button type="button"
+                      class="favorite-icon-container"
+                      data-product-id="{{ item.product.id }}"
+                      data-is-favorite="{% if item.product.id in favorite %}true{% else %}false{% endif %}"
+                      title="{% if item.product.id in favorite %}Удалить из избранного{% else %}Добавить в избранное{% endif %}">
+
+                  {% set favor_icon = 'img/favor.png' if item.product.id in favorite else 'img/favor_black.png' %}
+                  <img src="{{ url_for('static', filename=favor_icon) }}"
+                       alt=""
+                       class="favor-icon" />
+                </button>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
       </div>
+
+      <aside class="order-summary">
+        <h2 class="mb-4">Итого</h2>
+        <div class="summary-row">
+          <span>Товары</span>
+          <strong id="total-items">{{ cart_items|sum(attribute='count') }} шт.</strong>
+        </div>
+        <div class="summary-row mb-4">
+          <span>Сумма</span>
+          <strong id="total-price">{{ total_price | round(2) }} ₽</strong>
+        </div>
+        <form action="{{ url_for('checkout_view') }}" method="POST" class="d-grid">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <button type="submit" class="btn btn-primary button">
+            Оформить заказ
+          </button>
+        </form>
+        <a href="{{ url_for('index_view') }}" class="btn btn-outline-secondary w-100 mt-2 button-grey">
+          Продолжить покупки
+        </a>
+      </aside>
     </div>
   {% else %}
-    {# ✅ Пустая корзина #}
-    <div class="text-center py-5">
+    <div class="empty-state">
       <img src="{{ url_for('static', filename='img/cart.png') }}"
-           alt="Пустая корзина"
-           class="img-fluid mb-4"
-           style="max-width: 300px;" />
-      <h3 class="mb-3">Ваша корзина пуста</h3>
-      <p class="text-muted mb-4">Добавьте товары, чтобы оформить заказ</p>
-      <a href="{{ url_for('index_view') }}" class="btn btn-primary btn-lg">
+           alt="Пустая корзина" />
+      <h2 class="mb-3">Корзина пуста</h2>
+      <p class="mb-4">Добавьте товары из каталога, чтобы оформить заказ.</p>
+      <a href="{{ url_for('index_view') }}" class="btn btn-primary btn-lg button">
         Перейти в каталог
       </a>
     </div>
@@ -139,8 +118,6 @@
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('🛒 Cart script loaded');
-
     const quantitySelectors = document.querySelectorAll('.quantity-selector');
 
     quantitySelectors.forEach(function(selector) {
@@ -209,22 +186,16 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .then(response => {
             if (response.redirected) {
-                console.warn('⚠️ Сервер вернул редирект');
                 return null;
             }
             return response.json();
         })
-        .then(data => {
-            if (data?.success) {
-                console.log(`✅ Обновлено: ${data.message}`);
-            }
-        })
+        .then(data => data)
         .catch(error => {
-            console.error('❌ Ошибка AJAX:', error);
+            console.error('Ошибка AJAX:', error);
         });
     }
 
-    // ===== ИЗБРАННОЕ =====
     const favoriteIcons = document.querySelectorAll('.cart-item .favorite-icon-container');
     const iconBlack = "{{ url_for('static', filename='img/favor_black.png') }}";
     const iconColor = "{{ url_for('static', filename='img/favor.png') }}";
