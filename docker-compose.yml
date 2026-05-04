@@ -1,10 +1,63 @@
+version: "3.9"
+
 services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
   web:
     build: .
+    image: torchinae/flask-shop:latest
     env_file:
       - .env
-    ports:
-      - "5000:5000"
+    expose:
+      - "5000"
     volumes:
-      - .:/app:cached
-    command: python shop_app.py
+      - static_data:/app/static
+      - media_data:/app/media
+    command: >
+      sh -c "flask db upgrade &&
+             flask import_products &&
+             gunicorn --bind 0.0.0.0:5000 shop_app:app"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - static_data:/app/static:ro
+      - media_data:/app/media:ro
+      - certbot_conf:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    depends_on:
+      - web
+
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - certbot_conf:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    entrypoint: >
+      sh -c "while :; do
+        certbot renew;
+        sleep 12h;
+      done"
+
+volumes:
+  pg_data:
+  static_data:
+  media_data:
+  certbot_conf:
+  certbot_www:

@@ -13,20 +13,14 @@ def change_order_number(product_id: int, new_order: int):
         Product.query.filter(
             Product.id != product_id,
             Product.order >= new_order,
-            Product.order < old_order
-        ).update(
-            {Product.order: Product.order + 1},
-            synchronize_session=False
-        )
+            Product.order < old_order,
+        ).update({Product.order: Product.order + 1}, synchronize_session=False)
     else:
         Product.query.filter(
             Product.id != product_id,
             Product.order > old_order,
-            Product.order <= new_order
-        ).update(
-            {Product.order: Product.order - 1},
-            synchronize_session=False
-        )
+            Product.order <= new_order,
+        ).update({Product.order: Product.order - 1}, synchronize_session=False)
 
     product.order = new_order
     db.session.commit()

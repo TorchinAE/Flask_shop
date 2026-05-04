@@ -2,32 +2,19 @@
 {% block title %}Наши контакты{% endblock %}
 
 {% block content %}
-<main>
-  <section class="container my-5">
-
-    <div class="row justify-content-center align-items-stretch">
-
-      {# ✅ Левая колонка: Изображение #}
-      <div class="col-12 col-lg-5 mb-4 mb-lg-0">
-        <div class="image-container h-100">
-          <img class="img-fluid rounded-custom"
-               src="{{ url_for('static', filename='img/map.png') }}"
-               alt="Ключ" />
-        </div>
-      </div>
-
-      {# ✅ Правая колонка: Форма #}
-      <div class="col-12 col-lg-5 mb-4">
-        <div class="card shadow rounded-custom">
-          <div class="card-body p-4 d-flex flex-column">
-            <h2 class="card-title text-center mb-4">Наши контакты</h2>
-            <div class="contact-text" style="white-space: pre-line; line-height: 1.6;">
-                {{ contact  }}
-            </div>
-          </div>
-        </div>
-      </div>
+<main class="container page-section contacts-page">
+  <div class="split-panel">
+    <div class="media-panel">
+      <img src="{{ url_for('static', filename='img/map.png') }}" alt="Карта" />
     </div>
-  </section>
+
+    <section class="info-panel">
+      <p class="eyebrow">Связь</p>
+      <h1>Контакты</h1>
+      <div class="contact-text">
+        {{ contact }}
+      </div>
+    </section>
+  </div>
 </main>
 {% endblock %}

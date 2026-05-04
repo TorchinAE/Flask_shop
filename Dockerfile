@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD ["python", "shop_app.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "shop_app:app"]
