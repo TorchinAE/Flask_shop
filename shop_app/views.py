@@ -224,6 +224,10 @@ def register_view():
         if existing_user:
             flash("Имя пользователя уже занято", "danger")
             return render_template("register.html", form=form)
+        existing_user_email = User.query.filter_by(email=form.email.data).first()
+        if existing_user_email:
+            flash("Пользователь с данной почтой уже существует", "danger")
+            return render_template("register.html", form=form)
 
         user = User(
             name=form.name.data,
