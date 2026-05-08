@@ -14,7 +14,7 @@
       <div class="cart-list">
         {% for item in cart_items %}
           <article class="cart-item" data-item-id="{{ item.id }}" data-price="{{ item.product.price }}">
-            <a class="cart-item__image" href="{{ url_for('product_detail_view', product_id=item.product.id) }}">
+            <a class="cart-item__image" href="{{ url_for('product.product_detail_view', product_id=item.product.id) }}">
               {% if item.product.picture %}
                 <img src="{{ url_for('static', filename=item.product.picture) }}"
                      alt="{{ item.product.title }}" />
@@ -26,7 +26,7 @@
 
             <div class="cart-item__main">
               <h2>
-                <a href="{{ url_for('product_detail_view', product_id=item.product.id) }}">
+                <a href="{{ url_for('product.product_detail_view', product_id=item.product.id) }}">
                   {{ item.product.title }}
                 </a>
               </h2>
@@ -55,7 +55,7 @@
               </div>
 
               <div class="cart-item__actions">
-                <form action="{{ url_for('remove_from_cart', item_id=item.id) }}"
+                <form action="{{ url_for('cart.remove_from_cart', item_id=item.id) }}"
                       method="POST"
                       class="d-inline">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .then(response => {
                 if (response.status === 401) {
-                    window.location.href = "{{ url_for('login_view') }}";
+                    window.location.href = "{{ url_for('auth.login_view') }}";
                     return null;
                 }
                 return response.json();

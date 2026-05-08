@@ -13,6 +13,7 @@ from flask_wtf import CSRFProtect
 
 from settings import Config
 
+
 load_dotenv()
 csrf = CSRFProtect()
 basedir = Path(__file__).resolve().parent.parent
@@ -59,10 +60,18 @@ app.logger.addHandler(file_handler)
 from .models import User, Product, Cart, Favorite
 from .cli_commands import import_products, insert_order, create_csv
 from . import cli_commands, error_handlers, views
+from .routes.auth import auth_bp
+from .routes.admin import admin_bp
+from .routes.user import user_bp
+from .routes.cart import cart_bp
 
 app.cli.add_command(insert_order)
 app.cli.add_command(import_products)
 app.cli.add_command(create_csv)
+app.register_blueprint(auth_bp)
+app.register_blueprint(admin_bp)
+app.register_blueprint(user_bp)
+app.register_blueprint(cart_bp)
 
 app.wsgi_app = ProxyFix(
     app.wsgi_app,

@@ -23,7 +23,7 @@
                class="favor-icon" />
         </button>
 
-        <a class="product-card__media" href="{{ url_for('product_detail_view', product_id=product.id) }}">
+        <a class="product-card__media" href="{{ url_for('product.product_detail_view', product_id=product.id) }}">
           {% if product.picture %}
             <img src="{{ url_for('static', filename=product.picture) }}"
                  alt="{{ product.title }}"
@@ -39,7 +39,7 @@
 
         <div class="product-card__body">
           <h2 class="product-card__title">
-            <a href="{{ url_for('product_detail_view', product_id=product.id) }}"
+            <a href="{{ url_for('product.product_detail_view', product_id=product.id) }}"
                class="text-decoration-none">
               {{ product.title }}
             </a>
@@ -57,7 +57,7 @@
 
           <div class="product-card__footer">
             <p class="product-card__price"><span>Цена</span>{{ product.price }} ₽</p>
-            <a href="{{ url_for('product_detail_view', product_id=product.id) }}"
+            <a href="{{ url_for('product.product_detail_view', product_id=product.id) }}"
                class="btn btn-primary button w-100">
               Подробнее
             </a>
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .then(response => {
                 if (response.status === 401) {
-                    window.location.href = "{{ url_for('login_view') }}";
+                    window.location.href = "{{ url_for('auth.login_view') }}";
                     return null;
                 }
                 return response.json();
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .catch(error => {
                 console.error('Ошибка:', error);
                 if (error instanceof SyntaxError) {
-                    window.location.href = "{{ url_for('login_view') }}";
+                    window.location.href = "{{ url_for('auth.login_view') }}";
                 }
             });
         });

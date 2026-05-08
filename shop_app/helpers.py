@@ -1,5 +1,13 @@
+import uuid
+
 from . import db
 from .models import Product
+
+
+def generate_unique_filename(filename):
+    """Генерирует уникальное имя файла"""
+    ext = filename.rsplit(".", 1)[1].lower() if "." in filename else "jpg"
+    return f"{uuid.uuid4().hex}.{ext}"
 
 
 def change_order_number(product_id: int, new_order: int):
