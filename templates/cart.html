@@ -91,7 +91,7 @@
           <span>Сумма</span>
           <strong id="total-price">{{ total_price | round(2) }} ₽</strong>
         </div>
-        <form action="{{ url_for('checkout_view') }}" method="POST" class="d-grid">
+        <form action="{{ url_for('cart.checkout_view') }}" method="POST" class="d-grid">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
           <button type="submit" class="btn btn-primary button">
             Оформить заказ

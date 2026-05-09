@@ -9,8 +9,8 @@
     </div>
 
     <section class="form-panel">
-      <p class="eyebrow">Аккаунт</p>
-      <h1>Вход</h1>
+      <p class="eyebrow">{{ auth_eyebrow|default('Аккаунт') }}</p>
+      <h1>{{ auth_title|default('Вход') }}</h1>
       <form method="POST">
         {{ form.hidden_tag() }}
 

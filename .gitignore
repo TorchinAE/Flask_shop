@@ -1,0 +1,6 @@
+.env
+*.log
+instance/
+__pycache__/
+*.py[cod]
+static/uploads/

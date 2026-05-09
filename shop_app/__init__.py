@@ -28,7 +28,7 @@ app = Flask(
 )
 app.config.from_object(Config)
 login_manager.init_app(app)
-login_manager.login_view = "login_view"
+login_manager.login_view = "auth.login_view"
 login_manager.login_message = "Пожалуйста, войдите для доступа к этой странице"
 login_manager.login_message_category = "warning"
 
@@ -64,6 +64,7 @@ from .routes.auth import auth_bp
 from .routes.admin import admin_bp
 from .routes.user import user_bp
 from .routes.cart import cart_bp
+from .routes.products import product_bp
 
 app.cli.add_command(insert_order)
 app.cli.add_command(import_products)
@@ -72,6 +73,7 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(user_bp)
 app.register_blueprint(cart_bp)
+app.register_blueprint(product_bp)
 
 app.wsgi_app = ProxyFix(
     app.wsgi_app,

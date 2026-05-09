@@ -10,22 +10,22 @@
   </div>
 
   <div class="table-responsive">
-    <table class="table align-middle mb-0">
+    <table class="table align-middle mb-0 admin-products-table">
       <thead>
         <tr>
-          <th>Фото</th>
-          <th>Название</th>
-          <th>Описание</th>
-          <th>Цена</th>
-          <th>Видимость</th>
-          <th>Порядок</th>
-          <th>Действия</th>
+          <th class="admin-col-photo">Фото</th>
+          <th class="admin-col-title">Название</th>
+          <th class="admin-col-description">Описание</th>
+          <th class="admin-col-price">Цена</th>
+          <th class="admin-col-visible">Видимость</th>
+          <th class="admin-col-order">Порядок</th>
+          <th class="admin-col-actions">Действия</th>
         </tr>
       </thead>
       <tbody>
         {% for product in products %}
         <tr>
-          <td>
+          <td class="admin-col-photo">
             {% if product.picture %}
               <img src="{{ url_for('static', filename=product.picture) }}"
                    alt="{{ product.title }}"
@@ -38,44 +38,74 @@
                    class="product-thumb" />
             {% endif %}
           </td>
-          <td>
+          <td class="admin-col-title">
             <a href="{{ url_for('admin.admin_edit_view', id_prod=product.id) }}">
               {{ product.title }}
             </a>
+            {% if not product.is_active %}
+              <span class="admin-status text-danger fw-bold">НЕ АКТИВЕН</span>
+            {% endif %}
           </td>
-          <td>
-              {% if not product.is_active %}
-                <span class="text-danger fw-bold">НЕ АКТИВЕН</span>
-              {% endif %}
+          <td class="admin-col-description">
+            {% if product.text %}
+              {{ product.text[:150] }}{% if product.text|length > 150 %}...{% endif %}
+            {% else %}
+              <span class="text-muted">Описание отсутствует</span>
+            {% endif %}
           </td>
-          <td>{{ product.text[:150] }}{% if product.text|length > 150 %}...{% endif %}</td>
-          <td>{{ product.price }} ₽</td>
-          <td>
-            <form action="{{ url_for('admin.admin_toggle_active', id_prod=product.id) }}"
-                  method="POST" class="d-inline">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-              <div class="form-check form-switch">
-                <input class="form-check-input"
-                       type="checkbox"
-                       role="switch"
-                       id="active_{{ product.id }}"
-                       name="is_active"
-                       value="true"
-                       {% if product.is_active %}checked{% endif %}
-                       onchange="this.form.submit()">
-              </div>
-            </form>
+          <td class="admin-col-price">
+            <input class="form-control form-control-sm admin-price-input"
+                   type="number"
+                   name="price"
+                   min="0.01"
+                   step="0.01"
+                   value="{{ product.price }}"
+                   form="admin-row-{{ product.id }}"
+                   aria-label="Цена товара {{ product.title }}">
           </td>
-          <td>{{ product.order }}</td>
-          <td>
-            <form action="{{ url_for('admin.admin_delete_view', id_prod=product.id) }}"
-                  method="POST" class="d-inline"
-                  onsubmit="return confirm('Удалить товар?');">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-              <button type="submit" class="btn btn-sm btn-outline-danger">
-                Удалить
+          <td class="admin-col-visible">
+            <div class="form-check form-switch admin-switch">
+              <input class="form-check-input"
+                     type="checkbox"
+                     role="switch"
+                     id="active_{{ product.id }}"
+                     name="is_active"
+                     value="true"
+                     form="admin-row-{{ product.id }}"
+                     aria-label="Видимость товара {{ product.title }}"
+                     {% if product.is_active %}checked{% endif %}>
+            </div>
+          </td>
+          <td class="admin-col-order">
+            <input class="form-control form-control-sm admin-order-input"
+                   type="number"
+                   name="order"
+                   min="1"
+                   value="{{ product.order }}"
+                   form="admin-row-{{ product.id }}"
+                   aria-label="Порядок товара {{ product.title }}">
+          </td>
+          <td class="admin-col-actions">
+            <div class="admin-action-row">
+              <form id="admin-row-{{ product.id }}"
+                    action="{{ url_for('admin.admin_update_row', id_prod=product.id) }}"
+                    method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              </form>
+              <button type="submit"
+                      form="admin-row-{{ product.id }}"
+                      class="btn btn-sm btn-primary admin-save-button">
+                Save
               </button>
-            </form>
+              <form action="{{ url_for('admin.admin_delete_view', id_prod=product.id) }}"
+                    method="POST" class="d-inline"
+                    onsubmit="return confirm('Удалить товар?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  Удалить
+                </button>
+              </form>
+            </div>
           </td>
         </tr>
         {% endfor %}

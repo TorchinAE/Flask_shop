@@ -9,7 +9,7 @@ from flask import (
     redirect,
     url_for,
 )
-from flask_login import login_required, current_user
+from flask_login import current_user
 
 from shop_app import Product
 from shop_app.decorators import user_is_admin
@@ -27,7 +27,6 @@ def product_detail_view(product_id):
 
 
 @product_bp.route("/product/add", methods=["GET", "POST"])
-@login_required
 @user_is_admin
 def add_product():
     form = ProductForm()

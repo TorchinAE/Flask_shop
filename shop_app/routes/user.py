@@ -31,7 +31,7 @@ def profile_view():
             current_app.logger.info(
                 f"Обновление профиля ({current_user.id}) {current_user.name}"
             )
-            return redirect(url_for("profile_view"))
+            return redirect(url_for("user.profile_view"))
         else:
             flash("Ошибка валидации данных", "danger")
 
@@ -80,7 +80,7 @@ def change_favorite_view(product_id):
                 ),
                 401,
             )
-        return redirect(url_for("login_view"))
+        return redirect(url_for("auth.login_view"))
 
     product = Product.query.get_or_404(product_id)
     favorite = Favorite.query.filter_by(
