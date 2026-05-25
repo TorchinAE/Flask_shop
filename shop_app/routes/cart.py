@@ -56,7 +56,7 @@ def add_to_cart(product_id):
         flash(f'Товар "{product.title}" добавлен в корзину', "success")
 
     db.session.commit()
-    return redirect(url_for("cart_view"))
+    return redirect(url_for("cart.cart_view"))
 
 
 @cart_bp.route("/cart/remove/<int:item_id>", methods=["POST"])
@@ -66,13 +66,13 @@ def remove_from_cart(item_id):
 
     if cart_item.user_id != current_user.id:
         flash("У вас нет прав для удаления этого товара", "danger")
-        return redirect(url_for("cart_view"))
+        return redirect(url_for("cart.cart_view"))
 
     db.session.delete(cart_item)
     db.session.commit()
 
     flash("Товар удалён из корзины", "success")
-    return redirect(url_for("cart_view"))
+    return redirect(url_for("cart.cart_view"))
 
 
 @cart_bp.route("/cart/update/<int:item_id>", methods=["POST"])
@@ -140,7 +140,8 @@ def checkout_view():
         current_app.logger.info(
             f"\nЗаказ размещен {current_user.name}({current_user.id})\n{checkout_text}Итого: {total_price}руб.\n"
         )
-        flash("Заказ размещён!", category="message")
+        #flash("Заказ размещён!", category="message")
+        return render_template('bay.html')
     except Exception as e:
         db.session.rollback()
         current_app.logger.warning(f"Ошибка отправки заказа: {e}")

@@ -10,16 +10,16 @@ def str_to_bool(value):
 class Config(object):
     DB_USER = os.getenv("DB_USER", "shop_user")
     DB_PASSWORD = os.getenv("DB_PASSWORD", "shop_password")
-    DB_HOST = os.getenv("DB_HOST", "localhost")
+    DB_HOST = os.getenv("DB_HOST", "db")
     DB_PORT = os.getenv("DB_PORT", "5432")
     DB_NAME = os.getenv("DB_NAME", "shop_db")
-
+    FLASK_DEBUG = os.getenv("FLASK_DEBUG")
     SQLALCHEMY_DATABASE_URI = (
         f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SECRET_KEY = os.getenv("SECRET_KEY")
-    FLASK_DEBUG = os.getenv("FLASK_DEBUG")
+
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 16 * 1024 * 1024))
     basedir = os.path.abspath(os.path.dirname(__file__))
     UPLOAD_FOLDER = os.path.join(basedir, "static", "uploads", "products")
@@ -41,6 +41,13 @@ class Config(object):
     пн - пт : 08:00 - 17:00
     сб    :  08:00 - 13:00
     вск    :  выходной"""
+
+
+class DevConfig(Config):
+    basedir = os.path.abspath(os.path.dirname(__file__))
+    db_path = os.path.join(basedir, "instance", "db.sqlite3")
+    SQLALCHEMY_DATABASE_URI = f"sqlite:///{db_path}"
+    WTF_CSRF_ENABLED = True
 
 
 class TestConfig(Config):

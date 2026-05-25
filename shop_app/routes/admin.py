@@ -1,7 +1,6 @@
 import os
 
-from flask import current_app, redirect, url_for, render_template, flash
-from flask.sansio.blueprints import Blueprint
+from flask import current_app, redirect, url_for, render_template, flash, Blueprint
 from flask_login import current_user, login_required
 from werkzeug.datastructures import FileStorage
 
